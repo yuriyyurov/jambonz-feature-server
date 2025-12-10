@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: freeswitch
+  namespace: jambonz
+  labels:
+    app: freeswitch
+    app.kubernetes.io/name: freeswitch
+    app.kubernetes.io/part-of: jambonz-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: freeswitch
+  template:
+    metadata:
+      labels:
+        app: freeswitch
+    spec:
+      containers:
+        - name: freeswitch
+          image: drachtio/drachtio-freeswitch-mrf:0.9.2-4
+          args:
+            - freeswitch
+            - --rtp-range-start
+            - "20000"
+            - --rtp-range-end
+            - "20100"
+          ports:
+            - containerPort: 8021
+              name: esl
+              protocol: TCP
+            - containerPort: 5060
+              name: sip-internal
+              protocol: UDP
+          env:
+            - name: MOD_AUDIO_FORK_SUBPROTOCOL_NAME
+              value: "audio.jambonz.org"
+            - name: MOD_AUDIO_FORK_SERVICE_THREADS
+              value: "1"
+            - name: MOD_AUDIO_FORK_BUFFER_SECS
+              value: "3"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+          volumeMounts:
+            - name: tmp-volume
+              mountPath: /tmp
+          livenessProbe:
+            tcpSocket:
+              port: 8021
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 8021
+            initialDelaySeconds: 20
+            periodSeconds: 5
+      volumes:
+        - name: tmp-volume
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: freeswitch
+  namespace: jambonz
+  labels:
+    app: freeswitch
+spec:
+  ports:
+    - port: 8021
+      targetPort: 8021
+      name: esl
+      protocol: TCP
+    - port: 5060
+      targetPort: 5060
+      name: sip-internal
+      protocol: UDP
+  selector:
+    app: freeswitch
+  type: ClusterIP
+

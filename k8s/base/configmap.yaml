@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jambonz-config
+  namespace: jambonz
+data:
+  # ============================================
+  # EXTERNAL SERVICES (VM)
+  # ============================================
+  
+  # MySQL VM
+  mysql-host: "192.168.10.239"
+  mysql-port: "3306"
+  mysql-connection-limit: "10"
+  
+  # Redis VM
+  redis-host: "192.168.10.239"
+  redis-port: "6379"
+  
+  # InfluxDB VM (Time Series)
+  influxdb-host: "192.168.10.239"
+  
+  # ============================================
+  # INTERNAL SERVICES (K8S)
+  # ============================================
+  
+  # Drachtio
+  drachtio-host: "drachtio"
+  drachtio-port: "9022"
+  
+  # FreeSWITCH
+  freeswitch-host: "freeswitch"
+  freeswitch-port: "8021"
+  
+  # Network
+  network-cidr: "10.0.0.0/8"
+  sbcs: "drachtio"
+  
+  # HTTP
+  http-port: "3000"
+  
+  # Logging
+  log-level: "info"
+  
+  # Metrics (disabled by default)
+  enable-metrics: "0"
